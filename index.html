@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kolekcja">
+<meta name="theme-color" content="#2b3326">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Kolekcja – bagnety i finki</title>
+<style>
+:root{
+  --bg:#f3f0e8; --panel:#ffffff; --ink:#22251f; --muted:#6c6f63; --line:#ddd8cb;
+  --head:#2b3326; --head-ink:#efe9d8; --accent:#9a7b3c; --accent-ink:#fff;
+  --ok:#3f7a3a; --bad:#a23b2c; --warn:#b07a1e;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:var(--head);color:var(--head-ink);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:12px}
+header h1{font-size:19px;margin:0;font-weight:650;letter-spacing:.2px;flex:1;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1 small{font-weight:400;opacity:.7;font-size:14px;margin-left:6px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 14px;cursor:pointer;min-height:42px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.danger{color:var(--bad);border-color:#e3c3bd}
+.btn.ghost{background:transparent;border-color:rgba(255,255,255,.25);color:var(--head-ink)}
+main{max-width:1200px;margin:0 auto;padding:16px 16px calc(env(safe-area-inset-bottom) + 40px)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.toolbar input[type=search]{flex:1 1 260px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:42px}
+.toolbar select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:42px;max-width:180px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:9px 12px;min-height:40px;cursor:pointer}
+.seg button.on{background:var(--head);color:var(--head-ink)}
+.summary{color:var(--muted);font-size:14px;margin:4px 0 14px}
+.banner{background:#fbf3df;border:1px solid #ecd9a8;border-radius:var(--r);padding:10px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.card:hover{border-color:#c4bca7}
+.card .ph{aspect-ratio:4/3;background:#e8e3d6 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#a9a28f;font-size:13px}
+.card .bd{padding:10px 12px 12px}
+.card .nr{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.card .t{font-weight:600;margin:2px 0 2px;line-height:1.25}
+.card .s{font-size:13px;color:var(--muted)}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;background:#eee9dc;color:#555}
+.pill.ok{background:#e1efdc;color:var(--ok)} .pill.bad{background:#f6e1dd;color:var(--bad)}
+table.list{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font-size:14px}
+table.list th,table.list td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table.list th{background:#ebe6d9;font-weight:600;cursor:pointer;user-select:none;white-space:nowrap}
+table.list tr:hover td{background:#faf8f2;cursor:pointer}
+table.list td.num{text-align:right;white-space:nowrap}
+table.list img{width:54px;height:40px;object-fit:cover;border-radius:4px;display:block;background:#e8e3d6}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.empty{text-align:center;color:var(--muted);padding:60px 20px}
+.empty p{margin:6px 0}
+/* detail */
+.dhead{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}
+.dhead .ti{flex:1;min-width:220px}
+.dhead h2{margin:0;font-size:24px;line-height:1.2}
+.dhead .sub{color:var(--muted);margin-top:4px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.gallery figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:zoom-in}
+.gallery figure.main{grid-column:span 2;grid-row:span 2}
+.gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#e8e3d6}
+.gallery figure.main img{aspect-ratio:auto;height:100%;max-height:420px}
+.gallery figcaption{font-size:12px;color:var(--muted);padding:4px 8px}
+.sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px}
+.sec h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--accent)}
+.sec dl{margin:0;display:grid;grid-template-columns:minmax(120px,40%) 1fr;gap:6px 12px;font-size:15px}
+.sec dt{color:var(--muted)} .sec dd{margin:0;white-space:pre-wrap;word-break:break-word}
+/* form */
+form .sec{margin-bottom:14px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px 14px}
+.f{display:flex;flex-direction:column;gap:4px}
+.f.wide{grid-column:1/-1}
+.f label{font-size:13px;color:var(--muted)}
+.f input,.f select,.f textarea{padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:#fdfcf9;min-height:44px;width:100%}
+.f textarea{min-height:84px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:2px solid #c9ad6c;border-color:#c9ad6c}
+.formbar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 calc(env(safe-area-inset-bottom) + 6px);display:flex;gap:10px;justify-content:flex-end;z-index:5}
+.photos-edit{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.pe{width:160px;background:#fdfcf9;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.pe img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.pe .pc{padding:6px;display:flex;flex-direction:column;gap:6px}
+.pe select{padding:6px;border:1px solid var(--line);border-radius:6px;min-height:36px;width:100%}
+.pe .row{display:flex;gap:6px}
+.pe .row button{flex:1;min-height:34px;padding:4px;font-size:13px}
+.pe.main{outline:2px solid var(--accent)}
+.addph{width:160px;aspect-ratio:4/3;border:2px dashed #c9c1ac;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;text-align:center;font-size:14px;background:#faf8f2}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}
+/* menu & lightbox */
+.menu{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 60px);background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:40;min-width:260px;padding:6px;display:none}
+.menu.open{display:block}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:12px 14px;border-radius:6px;cursor:pointer}
+.menu button:hover{background:#f3f0e8}
+.menu .info{font-size:12px;color:var(--muted);padding:8px 14px;border-top:1px solid var(--line);margin-top:4px}
+#lightbox{position:fixed;inset:0;background:#0d0d0b;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#lightbox.open{display:flex}
+#lightbox img{max-width:100vw;max-height:calc(100vh - 90px);object-fit:contain;touch-action:pinch-zoom}
+#lightbox .cap{color:#ddd;padding:8px;font-size:14px}
+#lightbox .lbx{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:14px;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:22px;cursor:pointer}
+#lightbox .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);color:#fff;border:0;width:48px;height:64px;font-size:28px;cursor:pointer;border-radius:8px}
+#lightbox .prev{left:10px} #lightbox .next{right:10px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);background:var(--head);color:var(--head-ink);padding:10px 18px;border-radius:24px;z-index:80;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+.busy{position:fixed;inset:0;background:rgba(255,255,255,.6);z-index:90;display:none;align-items:center;justify-content:center;font-weight:600}
+.busy.on{display:flex}
+img.flag{width:24px;height:16px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.18);vertical-align:-3px;margin-right:7px;flex:none}
+.cpick{position:relative}
+.cbtn{width:100%;min-height:44px;padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:#fdfcf9;display:flex;align-items:center;text-align:left;cursor:pointer}
+.cbtn .caret{margin-left:auto;color:var(--muted);padding-left:8px} .cbtn .ph{color:var(--muted)}
+.cpanel{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.18);z-index:30;padding:6px;min-width:260px}
+.cpanel.open{display:block}
+.cpanel input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;min-height:40px}
+.clist{max-height:320px;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
+.copt{display:flex;align-items:center;width:100%;border:0;background:none;padding:9px 8px;border-radius:6px;text-align:left;cursor:pointer;min-height:42px}
+.copt:hover{background:#f3f0e8} .copt.on{background:#efe6cf;font-weight:600} .copt.add{color:var(--accent);font-weight:600} .copt.clr{color:var(--muted)}
+@media (max-width:640px){
+  .gallery figure.main{grid-column:1/-1;grid-row:auto}
+  .sec dl{grid-template-columns:1fr}
+  .sec dt{margin-top:4px}
+  header h1 small{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="homeLink">Kolekcja <small>bagnety i finki</small></h1>
+  <button class="btn ghost" id="menuBtn" aria-label="Menu">☰ Menu</button>
+</header>
+<div class="menu" id="menu">
+  <button data-act="export">💾 Zapisz kopię zapasową (z&nbsp;zdjęciami)</button>
+  <button data-act="import">📂 Wczytaj kopię zapasową</button>
+  <button data-act="csv">📊 Eksport do Excela (CSV)</button>
+  <div class="info" id="storageInfo">Dane są zapisane tylko na tym urządzeniu.</div>
+</div>
+<main id="app"></main>
+<div id="lightbox">
+  <button class="lbx" aria-label="Zamknij">✕</button>
+  <button class="nav prev" aria-label="Poprzednie">‹</button>
+  <img alt="">
+  <div class="cap"></div>
+  <button class="nav next" aria-label="Następne">›</button>
+</div>
+<div class="toast" id="toast"></div>
+<div class="busy" id="busy">Proszę czekać…</div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script>
+'use strict';
+/* ================== Konfiguracja pól ================== */
+const TYPY = ['Bagnet','Finka','Nóż','Inne'];
+const PREFIX = {Bagnet:'B',Finka:'F','Nóż':'N',Inne:'X'};
+const STAN = [['',''],['1','1 – zły'],['2','2 – słaby'],['3','3 – dobry'],['4','4 – bardzo dobry'],['5','5 – doskonały']];
+const ZGODNOSC = ['','Zgodne','Niezgodne','Brak pochwy','Brak numerów'];
+const OPISY_ZDJEC = ['Całość','Sygnatura','Pochwa','Detal','Numer','Inne'];
+
+/* ================== Flagi państw (rysowane w programie, działają offline) ================== */
+const svgURI = inner => 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20" preserveAspectRatio="none">${inner}</svg>`);
+function hs(cols,w){ w=w||cols.map(()=>1); const T=w.reduce((a,b)=>a+b); let y=0;
+  return cols.map((c,i)=>{ const h=20*w[i]/T; const r=`<rect x="0" y="${y}" width="30" height="${h+0.05}" fill="${c}"/>`; y+=h; return r; }).join(''); }
+function vs(cols,w){ w=w||cols.map(()=>1); const T=w.reduce((a,b)=>a+b); let x=0;
+  return cols.map((c,i)=>{ const v=30*w[i]/T; const r=`<rect x="${x}" y="0" width="${v+0.05}" height="20" fill="${c}"/>`; x+=v; return r; }).join(''); }
+function nordic(bg,c1,c2){ let s=`<rect width="30" height="20" fill="${bg}"/><rect x="8" width="5" height="20" fill="${c1}"/><rect y="7.5" width="30" height="5" fill="${c1}"/>`;
+  if(c2) s+=`<rect x="9.25" width="2.5" height="20" fill="${c2}"/><rect y="8.75" width="30" height="2.5" fill="${c2}"/>`; return s; }
+function star(cx,cy,r,fill,extra=''){ const p=[]; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*0.4:r; p.push((cx+rr*Math.cos(a)).toFixed(2)+','+(cy+rr*Math.sin(a)).toFixed(2)); }
+  return `<polygon points="${p.join(' ')}" fill="${fill}" ${extra}/>`; }
+const UJ = `<clipPath id="s"><path d="M0,0 v30 h60 v-30 z"/></clipPath><clipPath id="t"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath><g clip-path="url(#s)"><path d="M0,0 v30 h60 v-30 z" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#t)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/><path d="M30,0 v30 M0,15 h60" stroke="#C8102E" stroke-width="6"/></g>`;
+const ujBox = (x,y,w,h) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 60 30" preserveAspectRatio="none">${UJ}</svg>`;
+function usa(){ let s=''; for(let i=0;i<13;i++) s+=`<rect y="${i*20/13}" width="30" height="${20/13+0.05}" fill="${i%2?'#fff':'#b22234'}"/>`;
+  s+=`<rect width="12" height="${20*7/13}" fill="#3c3b6e"/>`;
+  for(let r=0;r<5;r++) for(let c=0;c<6;c++) s+=`<circle cx="${1+c*2}" cy="${1.1+r*2}" r="0.45" fill="#fff"/>`; return s; }
+function grecja(){ let s=''; for(let i=0;i<9;i++) s+=`<rect y="${i*20/9}" width="30" height="${20/9+0.05}" fill="${i%2?'#fff':'#0d5eaf'}"/>`;
+  const k=20*5/9; s+=`<rect width="${k}" height="${k}" fill="#0d5eaf"/><rect x="${k/2-1.11}" width="2.22" height="${k}" fill="#fff"/><rect y="${k/2-1.11}" width="${k}" height="2.22" fill="#fff"/>`; return s; }
+
+const FLAGS = {
+  'Polska': hs(['#fff','#dc143c']),
+  'Niemcy': hs(['#000','#dd0000','#ffce00']),
+  'Cesarstwo Niemieckie': hs(['#000','#fff','#dd0000']),
+  'III Rzesza': hs(['#000','#fff','#dd0000']),
+  'NRD': hs(['#000','#dd0000','#ffce00'])+'<circle cx="15" cy="10" r="3" fill="#ffce00" stroke="#000" stroke-width=".3"/>',
+  'Austria': hs(['#ed2939','#fff','#ed2939']),
+  'Austro-Węgry': hs(['#000','#ffd200']),
+  'Rosja': hs(['#fff','#0039a6','#d52b1e']),
+  'Imperium Rosyjskie': hs(['#000','#ffd200','#fff']),
+  'ZSRR': '<rect width="30" height="20" fill="#cc0000"/>'+star(4.5,3.8,1.7,'#ffd700'),
+  'Ukraina': hs(['#0057b7','#ffd700']),
+  'Litwa': hs(['#fdb913','#006a44','#c1272d']),
+  'Łotwa': hs(['#9e3039','#fff','#9e3039'],[2,1,2]),
+  'Estonia': hs(['#0072ce','#000','#fff']),
+  'Finlandia': nordic('#fff','#003580'),
+  'Szwecja': nordic('#006aa7','#fecc00'),
+  'Norwegia': nordic('#ba0c2f','#fff','#00205b'),
+  'Dania': nordic('#c8102e','#fff'),
+  'Holandia': hs(['#ae1c28','#fff','#21468b']),
+  'Belgia': vs(['#000','#fdda24','#ef3340']),
+  'Francja': vs(['#002395','#fff','#ed2939']),
+  'Wielka Brytania': ujBox(0,0,30,20),
+  'Irlandia': vs(['#169b62','#fff','#ff883e']),
+  'Włochy': vs(['#009246','#fff','#ce2b37']),
+  'Hiszpania': hs(['#aa151b','#f1bf00','#aa151b'],[1,2,1]),
+  'Portugalia': vs(['#006600','#ff0000'],[2,3])+'<circle cx="12" cy="10" r="3.6" fill="#ffcc00"/><rect x="10.6" y="8.3" width="2.8" height="3.4" rx=".6" fill="#fff" stroke="#d00" stroke-width=".6"/>',
+  'Szwajcaria': '<rect width="30" height="20" fill="#da291c"/><rect x="13" y="4" width="4" height="12" fill="#fff"/><rect x="9" y="8" width="12" height="4" fill="#fff"/>',
+  'Czechosłowacja': hs(['#fff','#d7141a'])+'<polygon points="0,0 15,10 0,20" fill="#11457e"/>',
+  'Czechy': hs(['#fff','#d7141a'])+'<polygon points="0,0 15,10 0,20" fill="#11457e"/>',
+  'Słowacja': hs(['#fff','#0b4ea2','#ee1c25']),
+  'Węgry': hs(['#ce2939','#fff','#477050']),
+  'Rumunia': vs(['#002b7f','#fcd116','#ce1126']),
+  'Bułgaria': hs(['#fff','#00966e','#d62612']),
+  'Jugosławia': hs(['#0c4076','#fff','#c6363c'])+star(15,10,4.6,'#c6363c','stroke="#fcd116" stroke-width=".4"'),
+  'Serbia': hs(['#c6363c','#0c4076','#fff']),
+  'Grecja': grecja(),
+  'Turcja': '<rect width="30" height="20" fill="#e30a17"/><circle cx="10.5" cy="10" r="5" fill="#fff"/><circle cx="11.75" cy="10" r="4" fill="#e30a17"/>'+star(16.3,10,2.3,'#fff'),
+  'USA': usa(),
+  'Kanada': vs(['#d52b1e','#fff','#d52b1e'],[1,2,1])+'<polygon points="15,4 16,6.5 17.5,6 17,8.5 19.5,8 19,9.5 20,10 17,12.5 17.5,13.5 15.3,13.2 15.3,16 14.7,16 14.7,13.2 12.5,13.5 13,12.5 10,10 11,9.5 10.5,8 13,8.5 12.5,6 14,6.5" fill="#d52b1e"/>',
+  'Australia': '<rect width="30" height="20" fill="#012169"/>'+ujBox(0,0,15,10)+star(7.5,15,2.3,'#fff')+star(22.5,16,1.2,'#fff')+star(19,9,1.2,'#fff')+star(22.5,3.8,1.2,'#fff')+star(26,8,1.2,'#fff')+star(24.4,11,.7,'#fff'),
+  'Japonia': '<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#bc002d"/>',
+  'Chiny': '<rect width="30" height="20" fill="#de2910"/>'+star(5,5,3,'#ffde00')+star(10,2,1,'#ffde00')+star(12,4,1,'#ffde00')+star(12,7,1,'#ffde00')+star(10,9,1,'#ffde00'),
+  'Izrael': '<rect width="30" height="20" fill="#fff"/><rect y="2" width="30" height="3" fill="#0038b8"/><rect y="15" width="30" height="3" fill="#0038b8"/><path d="M15,6 18.46,12 11.54,12Z M15,14 18.46,8 11.54,8Z" fill="none" stroke="#0038b8" stroke-width=".8"/>',
+  'Argentyna': hs(['#74acdf','#fff','#74acdf'])+'<circle cx="15" cy="10" r="1.6" fill="#f6b40e"/>',
+};
+const UNKNOWN_FLAG = '<rect width="30" height="20" fill="#d9d4c4"/><text x="15" y="14.5" font-size="12" text-anchor="middle" fill="#7a7566" font-family="sans-serif">?</text>';
+const FLAG_URI = {}; for(const k in FLAGS) FLAG_URI[k.toLowerCase()] = svgURI(FLAGS[k]);
+const UNKNOWN_URI = svgURI(UNKNOWN_FLAG);
+const COUNTRY_NAMES = Object.keys(FLAGS);
+function flagImg(name){ if(!name) return ''; return `<img class="flag" alt="" src="${FLAG_URI[String(name).trim().toLowerCase()]||UNKNOWN_URI}">`; }
+
+// [klucz, etykieta, rodzaj, opcje/lista, szeroki]
+const SECTIONS = [
+  {t:'Identyfikacja', f:[
+    ['nr','Nr inwentarzowy','text',null,false,'auto, np. B-001'],
+    ['typ','Typ','select',TYPY],
+    ['model','Model / wzór','text','list'],
+    ['kraj','Kraj','country'],
+    ['okres','Okres','text','list'],
+    ['producent','Producent','text','list'],
+    ['rok','Rok produkcji','text'],
+  ]},
+  {t:'Sygnatury i numery', f:[
+    ['sygnatury','Sygnatury / cechy (kod producenta, cechy odbiorcze…)','textarea',null,true],
+    ['nrSeryjny','Nr seryjny na bagnecie','text'],
+    ['nrPochwy','Nr na pochwie','text'],
+    ['zgodnosc','Zgodność numerów','select',ZGODNOSC],
+  ]},
+  {t:'Wymiary i materiały', f:[
+    ['dlugosc','Długość całkowita (mm)','number'],
+    ['glownia','Długość głowni (mm)','number'],
+    ['waga','Waga (g)','number'],
+    ['rekojesc','Rękojeść / okładziny','text','list'],
+    ['pochwa','Pochwa','text','list'],
+    ['zabka','Żabka','text'],
+  ]},
+  {t:'Stan', f:[
+    ['stan','Stan','select',STAN],
+    ['wady','Wady / uwagi o stanie','textarea',null,true],
+  ]},
+  {t:'Pochodzenie i wartość', f:[
+    ['zrodlo','Skąd / od kogo','text','list'],
+    ['dataZakupu','Data zakupu','date'],
+    ['cena','Cena zakupu (zł)','number'],
+    ['wartosc','Wartość szacunkowa (zł)','number'],
+    ['lokalizacja','Miejsce w kolekcji','text','list'],
+  ]},
+  {t:'Notatki', f:[
+    ['notatki','Notatki','textarea',null,true],
+  ]},
+];
+const ALL_FIELDS = SECTIONS.flatMap(s=>s.f);
+
+/* ================== Baza danych (IndexedDB) ================== */
+let db;
+function openDB(){
+  return new Promise((res,rej)=>{
+    const r = indexedDB.open('kolekcja-bagnetow',1);
+    r.onupgradeneeded = ()=>{
+      const d = r.result;
+      if(!d.objectStoreNames.contains('items')) d.createObjectStore('items',{keyPath:'id'});
+      if(!d.objectStoreNames.contains('photos')){
+        const s = d.createObjectStore('photos',{keyPath:'id'});
+        s.createIndex('itemId','itemId');
+      }
+    };
+    r.onsuccess = ()=>res(r.result);
+    r.onerror = ()=>rej(r.error);
+  });
+}
+const p = r => new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+const store = (n,m='readonly') => db.transaction(n,m).objectStore(n);
+const dbAll = n => p(store(n).getAll());
+const dbGet = (n,k) => p(store(n).get(k));
+const dbPut = (n,v) => p(store(n,'readwrite').put(v));
+const dbDel = (n,k) => p(store(n,'readwrite').delete(k));
+
+/* ================== Stan aplikacji ================== */
+let items = [];
+const thumbURL = new Map();   // photoId -> objectURL miniatury
+const ui = Object.assign({q:'',typ:'',kraj:'',zg:'',sort:'nr',dir:1,view:'grid'},
+  JSON.parse(localStorage.getItem('kolekcja-ui')||'{}'));
+function saveUI(){ try{localStorage.setItem('kolekcja-ui',JSON.stringify({typ:ui.typ,kraj:ui.kraj,zg:ui.zg,sort:ui.sort,dir:ui.dir,view:ui.view}))}catch(e){} }
+
+const $ = (s,el=document)=>el.querySelector(s);
+const app = $('#app');
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const zl = n => (n===''||n==null||isNaN(n)) ? '' : Number(n).toLocaleString('pl-PL',{maximumFractionDigits:0})+' zł';
+const num = v => { const n = parseFloat(String(v??'').replace(',','.')); return isNaN(n)?0:n; };
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2600); }
+function busy(on,msg){ const b=$('#busy'); b.textContent=msg||'Proszę czekać…'; b.classList.toggle('on',!!on); }
+
+async function loadAll(){
+  items = await dbAll('items');
+  // miniatury pobieramy leniwie, ale wszystkie główne od razu
+  const photos = await dbAll('photos');
+  for(const ph of photos){
+    if(!thumbURL.has(ph.id)) thumbURL.set(ph.id, URL.createObjectURL(new Blob([ph.thumb],{type:'image/jpeg'})));
+  }
+}
+
+/* ================== Zdjęcia ================== */
+function loadImage(file){
+  return new Promise((res,rej)=>{
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = ()=>{ res(img); setTimeout(()=>URL.revokeObjectURL(url),1000); };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); rej(new Error('Nie można odczytać zdjęcia')); };
+    img.src = url;
+  });
+}
+function scaleTo(img,max,q){
+  const s = Math.min(1, max/Math.max(img.naturalWidth,img.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth*s); c.height = Math.round(img.naturalHeight*s);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  return new Promise(res=>c.toBlob(b=>res(b),'image/jpeg',q));
+}
+async function processPhoto(file){
+  const img = await loadImage(file);
+  const [full,thumb] = await Promise.all([scaleTo(img,2200,.86), scaleTo(img,480,.8)]);
+  return {full: await full.arrayBuffer(), thumb: await thumb.arrayBuffer()};
+}
+
+/* ================== Router ================== */
+function go(h){ location.hash = h; }
+window.addEventListener('hashchange', render);
+$('#homeLink').onclick = ()=>go('#/');
+
+function render(){
+  closeMenu();
+  const h = location.hash || '#/';
+  let m;
+  if((m = h.match(/^#\/item\/(.+)$/))) return renderDetail(decodeURIComponent(m[1]));
+  if((m = h.match(/^#\/edit\/(.+)$/))) return renderEdit(decodeURIComponent(m[1]));
+  if(h === '#/new') return renderEdit(null);
+  renderList();
+}
+
+/* ================== Lista ================== */
+function uniq(key){ return [...new Set(items.map(i=>(i[key]||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pl')); }
+function haystack(i){ return ALL_FIELDS.map(f=>i[f[0]]).concat((i.photos||[]).map(p=>p.caption)).join(' ').toLowerCase(); }
+function nrKey(nr){ return String(nr||'').replace(/\d+/g,d=>d.padStart(6,'0')); }
+
+function filtered(){
+  const words = ui.q.toLowerCase().split(/\s+/).filter(Boolean);
+  let list = items.filter(i=>{
+    if(ui.typ && i.typ!==ui.typ) return false;
+    if(ui.kraj && (i.kraj||'')!==ui.kraj) return false;
+    if(ui.zg && (i.zgodnosc||'')!==ui.zg) return false;
+    if(words.length){ const h = haystack(i); return words.every(w=>h.includes(w)); }
+    return true;
+  });
+  const k = ui.sort, d = ui.dir;
+  const numeric = ['cena','wartosc','stan','dlugosc','glownia','waga'].includes(k);
+  list.sort((a,b)=>{
+    let x,y;
+    if(k==='nr'){ x=nrKey(a.nr); y=nrKey(b.nr); }
+    else if(k==='created'){ x=a.created||0; y=b.created||0; return (x-y)*d; }
+    else if(numeric){ return (num(a[k])-num(b[k]))*d; }
+    else { x=(a[k]||'').toString(); y=(b[k]||'').toString(); }
+    return x.localeCompare(y,'pl',{numeric:true})*d;
+  });
+  return list;
+}
+
+function zgPill(z){
+  if(!z) return '';
+  const cls = z==='Zgodne'?'ok':(z==='Niezgodne'?'bad':'');
+  return `<span class="pill ${cls}">${esc(z)}</span>`;
+}
+
+function renderList(){
+  const opts = (arr,sel,empty) => `<option value="">${empty}</option>`+arr.map(v=>`<option ${v===sel?'selected':''}>${esc(v)}</option>`).join('');
+  const total = items.reduce((s,i)=>s+num(i.wartosc),0);
+  const cost  = items.reduce((s,i)=>s+num(i.cena),0);
+  const last = +localStorage.getItem('kolekcja-lastBackup')||0;
+  const needBackup = items.length>0 && (Date.now()-last > 30*864e5);
+
+  app.innerHTML = `
+    ${needBackup?`<div class="banner">⚠️ ${last?'Ostatnia kopia zapasowa: '+new Date(last).toLocaleDateString('pl-PL')+'.':'Nie zrobiono jeszcze kopii zapasowej.'}
+      Dane są tylko na tym urządzeniu – warto zapisać kopię.
+      <button class="btn" id="bkNow">Zapisz kopię teraz</button></div>`:''}
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Szukaj: model, sygnatura, numer, producent…" value="${esc(ui.q)}">
+      <select id="fTyp">${opts(TYPY,ui.typ,'Wszystkie typy')}</select>
+      <select id="fKraj">${opts(uniq('kraj'),ui.kraj,'Wszystkie kraje')}</select>
+      <select id="fZg">${opts(ZGODNOSC.filter(Boolean),ui.zg,'Numery: wszystkie')}</select>
+      <select id="fSort">
+        ${[['nr','Sortuj: nr'],['model','Sortuj: model'],['kraj','Sortuj: kraj'],['rok','Sortuj: rok'],['stan','Sortuj: stan'],['wartosc','Sortuj: wartość'],['created','Sortuj: data dodania']]
+          .map(([v,l])=>`<option value="${v}" ${v===ui.sort?'selected':''}>${l}</option>`).join('')}
+      </select>
+      <button class="btn" id="dirBtn" title="Kierunek sortowania">${ui.dir>0?'↑':'↓'}</button>
+      <div class="seg"><button data-v="grid" class="${ui.view==='grid'?'on':''}">▦ Kafelki</button><button data-v="table" class="${ui.view==='table'?'on':''}">☰ Tabela</button></div>
+      <button class="btn primary" id="addBtn">＋ Dodaj eksponat</button>
+    </div>
+    <div class="summary" id="summary"></div>
+    <div id="results"></div>`;
+
+  drawResults(total,cost);
+  const q = $('#q');
+  q.oninput = ()=>{ ui.q=q.value; drawResults(total,cost); };
+  $('#fTyp').onchange = e=>{ui.typ=e.target.value;saveUI();renderList();};
+  $('#fKraj').onchange = e=>{ui.kraj=e.target.value;saveUI();renderList();};
+  $('#fZg').onchange = e=>{ui.zg=e.target.value;saveUI();renderList();};
+  $('#fSort').onchange = e=>{ui.sort=e.target.value;ui.dir=1;saveUI();renderList();};
+  $('#dirBtn').onclick = ()=>{ui.dir*=-1;saveUI();renderList();};
+  app.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ui.view=b.dataset.v;saveUI();renderList();});
+  $('#addBtn').onclick = ()=>go('#/new');
+  const bk = $('#bkNow'); if(bk) bk.onclick = exportBackup;
+}
+
+
+function drawResults(total,cost){
+  const list = filtered();
+  $('#summary').textContent = items.length
+    ? `Pokazano ${list.length} z ${items.length} eksponatów · wartość szacunkowa kolekcji: ${zl(total)||'0 zł'} · koszt zakupu: ${zl(cost)||'0 zł'}`
+    : '';
+  const box = $('#results');
+  if(!items.length){
+    box.innerHTML = `<div class="empty"><p style="font-size:42px">🗡️</p><p><b>Kolekcja jest pusta.</b></p><p>Dodaj pierwszy eksponat przyciskiem „＋ Dodaj eksponat”.</p></div>`;
+  } else if(!list.length){
+    box.innerHTML = `<div class="empty"><p>Nic nie pasuje do wyszukiwania.</p></div>`;
+  } else if(ui.view==='grid'){
+    box.innerHTML = `<div class="grid">${list.map(i=>{
+      const ph = i.photos&&i.photos[0] ? thumbURL.get(i.photos[0].id) : null;
+      return `<div class="card" data-id="${esc(i.id)}">
+        <div class="ph" ${ph?`style="background-image:url('${ph}')"`:''}>${ph?'':'brak zdjęcia'}</div>
+        <div class="bd">
+          <div class="nr"><span>${esc(i.nr)} · ${esc(i.typ)}</span>${i.stan?`<span>stan ${esc(i.stan)}/5</span>`:''}</div>
+          <div class="t">${esc(i.model||'(bez nazwy)')}</div>
+          <div class="s">${flagImg(i.kraj)}${esc([i.kraj,i.producent,i.rok].filter(Boolean).join(' · '))}</div>
+          ${i.zgodnosc?`<div style="margin-top:6px">${zgPill(i.zgodnosc)}</div>`:''}
+        </div></div>`;}).join('')}</div>`;
+  } else {
+    const cols = [['','',''],['nr','Nr'],['typ','Typ'],['model','Model'],['kraj','Kraj'],['producent','Producent'],['rok','Rok'],['zgodnosc','Numery'],['stan','Stan'],['lokalizacja','Miejsce'],['wartosc','Wartość']];
+    box.innerHTML = `<div class="tablewrap"><table class="list"><thead><tr>${cols.map(([k,l])=>`<th data-k="${k}">${l}${k&&k===ui.sort?(ui.dir>0?' ▲':' ▼'):''}</th>`).join('')}</tr></thead><tbody>
+      ${list.map(i=>{ const ph=i.photos&&i.photos[0]?thumbURL.get(i.photos[0].id):'';
+        return `<tr data-id="${esc(i.id)}"><td>${ph?`<img src="${ph}" alt="">`:'<img alt="">'}</td><td>${esc(i.nr)}</td><td>${esc(i.typ)}</td><td><b>${esc(i.model)}</b></td><td style="white-space:nowrap">${flagImg(i.kraj)}${esc(i.kraj)}</td><td>${esc(i.producent)}</td><td>${esc(i.rok)}</td><td>${zgPill(i.zgodnosc)}</td><td>${i.stan?esc(i.stan)+'/5':''}</td><td>${esc(i.lokalizacja)}</td><td class="num">${zl(i.wartosc)}</td></tr>`;}).join('')}
+    </tbody></table></div>`;
+    box.querySelectorAll('th[data-k]').forEach(th=>th.onclick=()=>{ const k=th.dataset.k; if(!k) return; if(ui.sort===k) ui.dir*=-1; else {ui.sort=k;ui.dir=1;} saveUI(); renderList(); });
+  }
+  box.querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>go('#/item/'+encodeURIComponent(el.dataset.id)));
+
+}
+
+/* ================== Karta eksponatu ================== */
+function fieldDisplay(f,i){
+  const [k,,type,opts] = f; let v = i[k];
+  if(v===''||v==null) return '';
+  if(k==='stan'){ const o=STAN.find(s=>s[0]===String(v)); return o?o[1]:v; }
+  if(k==='cena'||k==='wartosc') return zl(v);
+  if(k==='dlugosc'||k==='glownia') return v+' mm';
+  if(k==='waga') return v+' g';
+  if(type==='date'){ const d=new Date(v); return isNaN(d)?v:d.toLocaleDateString('pl-PL'); }
+  return v;
+}
+
+function renderDetail(id){
+  const i = items.find(x=>x.id===id);
+  if(!i){ app.innerHTML = `<div class="empty"><p>Nie znaleziono eksponatu.</p><button class="btn" onclick="go('#/')">Wróć do listy</button></div>`; return; }
+  const photos = i.photos||[];
+  app.innerHTML = `
+    <div class="dhead">
+      <button class="btn" id="back">← Lista</button>
+      <div class="ti"><h2>${esc(i.model||'(bez nazwy)')}</h2>
+        <div class="sub">${esc(i.nr)} · ${esc(i.typ)}${i.kraj?' · '+flagImg(i.kraj)+esc(i.kraj):''}${i.rok?' · '+esc(i.rok):''} ${zgPill(i.zgodnosc)}</div></div>
+      <button class="btn primary" id="edit">✎ Edytuj</button>
+      <button class="btn danger" id="del">Usuń</button>
+    </div>
+    ${photos.length?`<div class="gallery">${photos.map((p,n)=>`<figure class="${n===0?'main':''}" data-n="${n}"><img src="${thumbURL.get(p.id)||''}" alt="" data-pid="${esc(p.id)}"><figcaption>${esc(p.caption||'')}</figcaption></figure>`).join('')}</div>`
+      :`<p class="hint">Brak zdjęć – dodasz je w edycji.</p>`}
+    <div class="sections">
+      ${SECTIONS.map(s=>{
+        const rows = s.f.map(f=>{ const v=fieldDisplay(f,i); return v?`<dt>${esc(f[1].replace(/ \(.*\)$/,''))}</dt><dd>${f[0]==='kraj'?flagImg(v):''}${esc(v)}</dd>`:''; }).join('');
+        return rows?`<div class="sec"><h3>${esc(s.t)}</h3><dl>${rows}</dl></div>`:'';
+      }).join('')}
+    </div>
+    <p class="hint">Dodano: ${new Date(i.created).toLocaleString('pl-PL')}${i.updated&&i.updated!==i.created?' · zmieniono: '+new Date(i.updated).toLocaleString('pl-PL'):''}</p>`;
+  $('#back').onclick = ()=>go('#/');
+  $('#edit').onclick = ()=>go('#/edit/'+encodeURIComponent(i.id));
+  $('#del').onclick = async ()=>{
+    if(!confirm(`Usunąć eksponat „${i.model||i.nr}” razem ze zdjęciami? Tego nie da się cofnąć.`)) return;
+    for(const p of photos){ await dbDel('photos',p.id); const u=thumbURL.get(p.id); if(u){URL.revokeObjectURL(u);thumbURL.delete(p.id);} }
+    await dbDel('items',i.id);
+    items = items.filter(x=>x.id!==i.id);
+    toast('Eksponat usunięty'); go('#/');
+  };
+  app.querySelectorAll('.gallery figure').forEach(f=>f.onclick=()=>openLightbox(photos,+f.dataset.n));
+}
+
+/* ================== Podgląd zdjęć ================== */
+const lb = $('#lightbox'); let lbList=[], lbN=0, lbURL=null;
+async function showLb(){
+  const p = lbList[lbN]; if(!p) return;
+  const img = $('img',lb); img.src = thumbURL.get(p.id)||'';
+  $('.cap',lb).textContent = `${p.caption||''}  (${lbN+1}/${lbList.length})`;
+  const rec = await dbGet('photos',p.id);
+  if(rec && lbList[lbN]===p){ if(lbURL) URL.revokeObjectURL(lbURL); lbURL = URL.createObjectURL(new Blob([rec.full],{type:'image/jpeg'})); img.src = lbURL; }
+}
+function openLightbox(list,n){ lbList=list; lbN=n; lb.classList.add('open'); showLb(); }
+function closeLb(){ lb.classList.remove('open'); if(lbURL){URL.revokeObjectURL(lbURL);lbURL=null;} }
+$('.lbx',lb).onclick = closeLb;
+$('.prev',lb).onclick = e=>{e.stopPropagation(); lbN=(lbN-1+lbList.length)%lbList.length; showLb();};
+$('.next',lb).onclick = e=>{e.stopPropagation(); lbN=(lbN+1)%lbList.length; showLb();};
+lb.addEventListener('click',e=>{ if(e.target===lb) closeLb(); });
+document.addEventListener('keydown',e=>{ if(!lb.classList.contains('open')) return;
+  if(e.key==='Escape') closeLb(); if(e.key==='ArrowLeft') $('.prev',lb).click(); if(e.key==='ArrowRight') $('.next',lb).click(); });
+let tx0=null; lb.addEventListener('touchstart',e=>{ if(e.touches.length===1) tx0=e.touches[0].clientX; },{passive:true});
+lb.addEventListener('touchend',e=>{ if(tx0==null) return; const dx=e.changedTouches[0].clientX-tx0; tx0=null; if(Math.abs(dx)>60) (dx>0?$('.prev',lb):$('.next',lb)).click(); });
+
+
+/* ================== Wybór kraju (lista z flagami) ================== */
+function countryPickerHTML(v){
+  return `<div class="cpick"><input type="hidden" name="kraj" value="${esc(v)}"><button type="button" class="cbtn" id="cbtn"></button>
+    <div class="cpanel" id="cpanel"><input type="search" id="csearch" placeholder="Szukaj kraju…" autocomplete="off"><div class="clist" id="clist"></div></div></div>`;
+}
+function initCountryPicker(form,onChange){
+  const hid=$('[name=kraj]',form), btn=$('#cbtn'), panel=$('#cpanel'), search=$('#csearch'), list=$('#clist');
+  const setBtn=()=>{ btn.innerHTML = hid.value ? `${flagImg(hid.value)}<span>${esc(hid.value)}</span><span class="caret">▾</span>` : `<span class="ph">— wybierz kraj —</span><span class="caret">▾</span>`; };
+  const names=()=>{ const s=new Set(COUNTRY_NAMES); uniq('kraj').forEach(n=>s.add(n)); return [...s].sort((a,b)=>a.localeCompare(b,'pl')); };
+  const draw=()=>{
+    const raw=search.value.trim(), q=raw.toLowerCase();
+    const arr=names().filter(n=>!q||n.toLowerCase().includes(q));
+    list.innerHTML = arr.map(n=>`<button type="button" class="copt ${n===hid.value?'on':''}" data-n="${esc(n)}">${flagImg(n)}<span>${esc(n)}</span></button>`).join('')
+      + (raw && !arr.some(n=>n.toLowerCase()===q) ? `<button type="button" class="copt add" data-add="1">＋ Dodaj „${esc(raw)}”</button>` : '')
+      + (!arr.length && !raw ? '' : '')
+      + (hid.value && !raw ? `<button type="button" class="copt clr" data-n="">✕ Bez kraju</button>` : '');
+  };
+  const close=()=>panel.classList.remove('open');
+  const pick=n=>{ hid.value=n; setBtn(); close(); onChange&&onChange(); };
+  const open=()=>{ panel.classList.add('open'); search.value=''; draw();
+    const on=list.querySelector('.on'); if(on) list.scrollTop = on.offsetTop - list.clientHeight/2;
+    if(!matchMedia('(pointer:coarse)').matches) search.focus(); };
+  btn.onclick=e=>{ e.stopPropagation(); panel.classList.contains('open')?close():open(); };
+  panel.addEventListener('click',e=>{ e.stopPropagation(); const b=e.target.closest('.copt'); if(!b) return; b.dataset.add?pick(search.value.trim()):pick(b.dataset.n); });
+  search.oninput=draw;
+  search.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); const f=list.querySelector('.copt'); if(f) f.click(); } if(e.key==='Escape') close(); };
+  if(window._cpClose) document.removeEventListener('click',window._cpClose);
+  window._cpClose=close; document.addEventListener('click',close);
+  setBtn();
+}
+
+/* ================== Edycja ================== */
+function nextNr(typ){
+  const pre = PREFIX[typ]||'X';
+  let max = 0;
+  for(const i of items){ const m = String(i.nr||'').match(new RegExp('^'+pre+'-(\\d+)$')); if(m) max = Math.max(max,+m[1]); }
+  return pre+'-'+String(max+1).padStart(3,'0');
+}
+
+function renderEdit(id){
+  const orig = id ? items.find(x=>x.id===id) : null;
+  if(id && !orig){ go('#/'); return; }
+  const it = orig ? JSON.parse(JSON.stringify(orig)) : {typ:'Bagnet'};
+  // robocza lista zdjęć: {id, caption, url, isNew, data}
+  let draft = (it.photos||[]).map(p=>({id:p.id,caption:p.caption,url:thumbURL.get(p.id),isNew:false}));
+  const removed = [];
+  let dirty = false;
+
+  const lists = {};
+  ALL_FIELDS.filter(f=>f[3]==='list').forEach(f=>lists[f[0]]=uniq(f[0]));
+
+  const fieldHTML = f=>{
+    const [k,label,type,opts,wide,ph] = f; const v = it[k]??'';
+    let inp;
+    if(type==='country'){
+      inp = countryPickerHTML(v);
+    } else if(type==='select'){
+      inp = `<select name="${k}">${opts.map(o=>{const [val,lab]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}" ${String(v)===String(val)?'selected':''}>${esc(lab||'—')}</option>`}).join('')}</select>`;
+    } else if(type==='textarea'){
+      inp = `<textarea name="${k}">${esc(v)}</textarea>`;
+    } else {
+      const extra = type==='number' ? 'inputmode="decimal" step="any" min="0"' : '';
+      inp = `<input name="${k}" type="${type}" value="${esc(v)}" ${extra} ${opts==='list'?`list="dl-${k}"`:''} ${ph?`placeholder="${esc(ph)}"`:''} autocomplete="off">`;
+      if(opts==='list') inp += `<datalist id="dl-${k}">${lists[k].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+    }
+    return `<div class="f ${wide?'wide':''}"><label>${esc(label)}</label>${inp}</div>`;
+  };
+
+  app.innerHTML = `
+    <div class="dhead"><div class="ti"><h2>${orig?'Edycja: '+esc(orig.model||orig.nr):'Nowy eksponat'}</h2></div></div>
+    <form id="ef" autocomplete="off">
+      <div class="sec"><h3>Zdjęcia</h3>
+        <div class="photos-edit" id="phs"></div>
+        <div class="hint">Pierwsze zdjęcie jest główne (widać je na liście). Na iPadzie możesz zrobić zdjęcie aparatem albo wybrać z galerii.</div>
+        <input type="file" id="phIn" accept="image/*" multiple hidden>
+      </div>
+      ${SECTIONS.map(s=>`<div class="sec"><h3>${esc(s.t)}</h3><div class="fgrid">${s.f.map(fieldHTML).join('')}</div></div>`).join('')}
+      <div class="formbar">
+        <button type="button" class="btn" id="cancel">Anuluj</button>
+        <button type="submit" class="btn primary">✓ Zapisz</button>
+      </div>
+    </form>`;
+
+  const form = $('#ef');
+  form.addEventListener('input',()=>dirty=true);
+  initCountryPicker(form,()=>dirty=true);
+
+  function drawPhotos(){
+    const box = $('#phs');
+    box.innerHTML = draft.map((p,n)=>`
+      <div class="pe ${n===0?'main':''}" data-n="${n}">
+        <img src="${p.url||''}" alt="">
+        <div class="pc">
+          <select data-cap="${n}">${OPISY_ZDJEC.map(o=>`<option ${o===p.caption?'selected':''}>${o}</option>`).join('')}</select>
+          <div class="row">
+            <button type="button" class="btn" data-main="${n}" ${n===0?'disabled':''} title="Ustaw jako główne">★ Główne</button>
+            <button type="button" class="btn danger" data-rm="${n}" title="Usuń zdjęcie">✕</button>
+          </div>
+        </div>
+      </div>`).join('') + `<div class="addph" id="addPh">📷<br>Dodaj zdjęcia</div>`;
+    $('#addPh').onclick = ()=>$('#phIn').click();
+    box.querySelectorAll('[data-cap]').forEach(s=>s.onchange=()=>{draft[+s.dataset.cap].caption=s.value;dirty=true;});
+    box.querySelectorAll('[data-main]').forEach(b=>b.onclick=()=>{const n=+b.dataset.main;const [x]=draft.splice(n,1);draft.unshift(x);dirty=true;drawPhotos();});
+    box.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const n=+b.dataset.rm;const [x]=draft.splice(n,1);if(!x.isNew)removed.push(x.id);else URL.revokeObjectURL(x.url);dirty=true;drawPhotos();});
+  }
+  drawPhotos();
+
+  $('#phIn').onchange = async e=>{
+    const files = [...e.target.files]; e.target.value='';
+    if(!files.length) return;
+    busy(true,'Przetwarzanie zdjęć…');
+    try{
+      for(const f of files){
+        try{
+          const data = await processPhoto(f);
+          const cap = draft.length===0 ? 'Całość' : 'Detal';
+          draft.push({id:uid(),caption:cap,url:URL.createObjectURL(new Blob([data.thumb],{type:'image/jpeg'})),isNew:true,data});
+          dirty = true;
+        }catch(err){ toast('Nie udało się wczytać: '+f.name); }
+      }
+    } finally { busy(false); drawPhotos(); }
+  };
+
+  $('[name=typ]',form).onchange = e=>{
+    const nr = $('[name=nr]',form);
+    if(!orig && (!nr.value || /^[A-Z]-\d+$/.test(nr.value))) nr.value = '';
+  };
+
+  $('#cancel').onclick = ()=>{
+    if(dirty && !confirm('Porzucić niezapisane zmiany?')) return;
+    draft.filter(p=>p.isNew).forEach(p=>URL.revokeObjectURL(p.url));
+    go(orig?'#/item/'+encodeURIComponent(orig.id):'#/');
+  };
+
+  form.onsubmit = async e=>{
+    e.preventDefault();
+    const fd = new FormData(form);
+    const rec = orig ? {...orig} : {id:uid(),created:Date.now()};
+    for(const f of ALL_FIELDS){ rec[f[0]] = (fd.get(f[0])??'').toString().trim(); }
+    if(!rec.nr) rec.nr = nextNr(rec.typ);
+    if(items.some(x=>x.id!==rec.id && x.nr===rec.nr) && !confirm(`Numer ${rec.nr} jest już użyty przez inny eksponat. Zapisać mimo to?`)) return;
+    busy(true,'Zapisywanie…');
+    try{
+      for(const p of draft.filter(p=>p.isNew)){
+        await dbPut('photos',{id:p.id,itemId:rec.id,full:p.data.full,thumb:p.data.thumb});
+        thumbURL.set(p.id,p.url); p.isNew=false; delete p.data;
+      }
+      for(const pid of removed){ await dbDel('photos',pid); const u=thumbURL.get(pid); if(u){URL.revokeObjectURL(u);thumbURL.delete(pid);} }
+      rec.photos = draft.map(p=>({id:p.id,caption:p.caption}));
+      rec.updated = Date.now();
+      await dbPut('items',rec);
+      const ix = items.findIndex(x=>x.id===rec.id);
+      if(ix>=0) items[ix]=rec; else items.push(rec);
+      dirty=false;
+      toast('Zapisano '+rec.nr);
+      go('#/item/'+encodeURIComponent(rec.id));
+    }catch(err){
+      alert('Błąd zapisu: '+(err&&err.message||err)+'\nMożliwe, że brakuje miejsca na urządzeniu.');
+    }finally{ busy(false); }
+  };
+}
+
+/* ================== Menu: kopia, import, CSV ================== */
+const menu = $('#menu');
+function closeMenu(){ menu.classList.remove('open'); }
+$('#menuBtn').onclick = e=>{ e.stopPropagation(); menu.classList.toggle('open'); updateStorageInfo(); };
+document.addEventListener('click',e=>{ if(!menu.contains(e.target)) closeMenu(); });
+menu.querySelectorAll('button[data-act]').forEach(b=>b.onclick=()=>{ closeMenu();
+  ({export:exportBackup, import:()=>$('#importFile').click(), csv:exportCSV})[b.dataset.act](); });
+
+async function updateStorageInfo(){
+  let txt = 'Dane są zapisane tylko na tym urządzeniu.';
+  try{ if(navigator.storage&&navigator.storage.estimate){ const e=await navigator.storage.estimate(); txt += ` Zajęte: ${(e.usage/1048576).toFixed(1)} MB.`; } }catch(e){}
+  const last = +localStorage.getItem('kolekcja-lastBackup')||0;
+  txt += last ? ` Ostatnia kopia: ${new Date(last).toLocaleDateString('pl-PL')}.` : ' Brak kopii zapasowej.';
+  $('#storageInfo').textContent = txt;
+}
+
+function download(blob,name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+const today = ()=>new Date().toISOString().slice(0,10);
+function bufToB64(buf){
+  return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.readAsDataURL(new Blob([buf])); });
+}
+function b64ToBuf(b64){
+  const bin = atob(b64); const u = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+  return u.buffer;
+}
+
+async function exportBackup(){
+  if(!items.length){ toast('Kolekcja jest pusta'); return; }
+  busy(true,'Przygotowanie kopii…');
+  try{
+    const photos = await dbAll('photos');
+    const parts = [`{"app":"kolekcja-bagnetow","version":1,"exported":${JSON.stringify(new Date().toISOString())},"items":${JSON.stringify(items)},"photos":[`];
+    for(let n=0;n<photos.length;n++){
+      const ph = photos[n];
+      parts.push((n?',':'')+JSON.stringify({id:ph.id,itemId:ph.itemId,full:await bufToB64(ph.full),thumb:await bufToB64(ph.thumb)}));
+    }
+    parts.push(']}');
+    download(new Blob(parts,{type:'application/json'}),`kolekcja-kopia-${today()}.json`);
+    localStorage.setItem('kolekcja-lastBackup',Date.now());
+    toast(`Kopia zapisana: ${items.length} eksponatów, ${photos.length} zdjęć`);
+    if(!location.hash||location.hash==='#/') renderList();
+  }catch(err){ alert('Nie udało się zapisać kopii: '+(err.message||err)); }
+  finally{ busy(false); }
+}
+
+$('#importFile').onchange = async e=>{
+  const f = e.target.files[0]; e.target.value=''; if(!f) return;
+  busy(true,'Wczytywanie kopii…');
+  let data;
+  try{ data = JSON.parse(await f.text()); }catch(err){ busy(false); alert('To nie jest poprawny plik kopii.'); return; }
+  busy(false);
+  if(!data || data.app!=='kolekcja-bagnetow' || !Array.isArray(data.items)){ alert('To nie jest plik kopii tej aplikacji.'); return; }
+  const same = data.items.filter(i=>items.some(x=>x.id===i.id)).length;
+  if(!confirm(`Wczytać kopię z ${new Date(data.exported).toLocaleString('pl-PL')}?\n\nEksponatów w kopii: ${data.items.length} (w tym ${same} już istniejących – zostaną zastąpione wersją z kopii).\nPozostałe eksponaty na tym urządzeniu zostaną zachowane.`)) return;
+  busy(true,'Wczytywanie kopii…');
+  try{
+    for(const i of data.items){
+      const old = items.find(x=>x.id===i.id);
+      if(old) for(const p of old.photos||[]) if(!(i.photos||[]).some(q=>q.id===p.id)) await dbDel('photos',p.id);
+      await dbPut('items',i);
+    }
+    for(const ph of data.photos||[]){
+      await dbPut('photos',{id:ph.id,itemId:ph.itemId,full:b64ToBuf(ph.full),thumb:b64ToBuf(ph.thumb)});
+      const u = thumbURL.get(ph.id); if(u) URL.revokeObjectURL(u); thumbURL.delete(ph.id);
+    }
+    await loadAll();
+    toast(`Wczytano ${data.items.length} eksponatów`);
+    go('#/'); render();
+  }catch(err){ alert('Błąd podczas wczytywania: '+(err.message||err)); }
+  finally{ busy(false); }
+};
+
+function exportCSV(){
+  if(!items.length){ toast('Kolekcja jest pusta'); return; }
+  const cell = v => { v = String(v??''); return /[;"\n\r]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
+  const head = ALL_FIELDS.map(f=>f[1]).concat(['Liczba zdjęć']);
+  const rows = [...items].sort((a,b)=>nrKey(a.nr).localeCompare(nrKey(b.nr))).map(i=>ALL_FIELDS.map(f=>{
+    let v = i[f[0]]; if(['cena','wartosc','dlugosc','glownia','waga'].includes(f[0]) && v) v = String(v).replace('.',','); return cell(v);
+  }).concat([(i.photos||[]).length]).join(';'));
+  download(new Blob(['﻿'+[head.map(cell).join(';'),...rows].join('\r\n')],{type:'text/csv;charset=utf-8'}),`kolekcja-${today()}.csv`);
+}
+
+/* ================== Start ================== */
+(async function start(){
+  try{
+    db = await openDB();
+    await loadAll();
+  }catch(err){
+    app.innerHTML = `<div class="empty"><p><b>Nie można otworzyć bazy danych.</b></p><p>${esc(err.message||err)}</p><p>Otwórz aplikację w Safari / Edge / Chrome (nie w trybie prywatnym).</p></div>`;
+    return;
+  }
+  try{ if(navigator.storage&&navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
+  render();
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>

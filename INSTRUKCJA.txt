@@ -1,0 +1,60 @@
+KOLEKCJA – BAGNETY I FINKI
+Program do katalogowania kolekcji. Działa na iPadzie i na komputerze z Windows, także bez internetu.
+Kod należy do Ciebie. Program nie korzysta z żadnych zewnętrznych usług.
+
+ZAWARTOŚĆ PACZKI
+  index.html            – cały program
+  manifest.webmanifest  – opis aplikacji (nazwa, ikona)
+  sw.js                 – praca bez internetu
+  icon-*.png            – ikony
+
+GDZIE SĄ DANE
+Eksponaty i zdjęcia zapisują się w pamięci przeglądarki na danym urządzeniu.
+Nigdzie nie są wysyłane. Każde urządzenie ma swoją kopię danych.
+WAŻNE: rób regularnie kopię zapasową (Menu → Zapisz kopię zapasową) i trzymaj ją
+np. na pendrivie lub w chmurze. Usunięcie aplikacji z iPada usuwa też jej dane.
+
+PRZENOSZENIE DANYCH MIĘDZY IPADEM A KOMPUTEREM
+Na jednym urządzeniu: Menu → Zapisz kopię zapasową (plik .json).
+Przenieś plik (AirDrop, e-mail, OneDrive, pendrive).
+Na drugim urządzeniu: Menu → Wczytaj kopię zapasową.
+
+------------------------------------------------------------
+1. SZYBKI TEST NA KOMPUTERZE
+------------------------------------------------------------
+Rozpakuj ZIP i kliknij dwukrotnie index.html (otworzy się w Edge lub Chrome).
+Program działa od razu. Uwaga: dane z takiej wersji „z pliku” są oddzielne
+od wersji zainstalowanej z internetu (punkt 2). Do stałej pracy używaj wersji z punktu 2.
+
+------------------------------------------------------------
+2. UMIESZCZENIE PROGRAMU W INTERNECIE (raz, za darmo) – GitHub Pages
+------------------------------------------------------------
+Na iPadzie program musi być otwierany spod adresu https://…  W internecie leży
+tylko kod programu – Twoja kolekcja zostaje na urządzeniach.
+
+ a) Załóż darmowe konto na https://github.com
+ b) Kliknij „+” → „New repository”, nazwa np.: kolekcja  → „Create repository”.
+ c) Kliknij „uploading an existing file” i przeciągnij WSZYSTKIE pliki z paczki
+    (bez folderu, same pliki) → „Commit changes”.
+ d) Settings → Pages → Source: „Deploy from a branch”, Branch: main, folder: / (root) → Save.
+ e) Po 1–2 minutach program będzie pod adresem:
+       https://TWOJA-NAZWA.github.io/kolekcja/
+
+------------------------------------------------------------
+3. INSTALACJA NA IPADZIE
+------------------------------------------------------------
+Otwórz ten adres w Safari → przycisk Udostępnij (kwadrat ze strzałką)
+→ „Dodaj do ekranu początkowego” → Dodaj.
+Uruchamiaj program zawsze z tej ikony – działa wtedy jak zwykła aplikacja, także offline.
+
+------------------------------------------------------------
+4. INSTALACJA NA KOMPUTERZE (Windows)
+------------------------------------------------------------
+Otwórz ten sam adres w Edge lub Chrome → ikonka „Zainstaluj aplikację” na pasku adresu
+(albo Menu ⋯ → Aplikacje → Zainstaluj). Program pojawi się w menu Start.
+
+------------------------------------------------------------
+AKTUALIZACJA PROGRAMU
+------------------------------------------------------------
+Podmień pliki w repozytorium na GitHubie na nowe. Urządzenia pobiorą nową wersję
+przy następnym uruchomieniu z internetem. Dane kolekcji pozostają nietknięte.
